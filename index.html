@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victoria Autos - Diamond V17 (Fix)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --v-rojo: #e11d48; --v-azul: #1e40af; }
+        .bg-v-azul { background-color: var(--v-azul); }
+        .bg-v-rojo { background-color: var(--v-rojo); }
+        .tab-active { border-bottom: 4px solid var(--v-rojo); color: var(--v-azul); font-weight: 900; background: white; }
+        .movimiento-mama { border-left: 4px solid #a855f7; }
+        .movimiento-egreso { border-left: 4px solid #e11d48; }
+        .movimiento-ingreso { border-left: 4px solid #10b981; }
+        .animate-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans">
+
+    <header class="bg-slate-950 text-white p-5 sticky top-0 z-50 border-b-2 border-v-rojo shadow-2xl">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black uppercase italic tracking-tighter">VICTORIA <span class="text-v-rojo">AUTOS</span></h1>
+            <div class="flex gap-4 md:gap-8">
+                <div class="text-right border-r border-slate-700 pr-4 md:pr-8">
+                    <p class="text-[8px] font-black text-purple-400 uppercase italic">Aporte Mamá</p>
+                    <p id="saldoMama" class="text-lg font-black text-purple-300">$0</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[8px] font-black text-slate-500 uppercase">Caja Agencia</p>
+                    <p id="saldoGlobalHeader" class="text-lg font-black text-white">$0</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        
+        <div class="flex gap-2 mb-8 bg-slate-200/50 p-1 rounded-2xl w-fit overflow-x-auto">
+            <button onclick="switchView('stock')" id="btnViewStock" class="py-3 px-6 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all tab-active">Salón & Stock</button>
+            <button onclick="switchView('tesoreria')" id="btnViewTesoreria" class="py-3 px-6 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-slate-500">Tesorería & Sueldos</button>
+            <button onclick="switchView('balance')" id="btnViewBalance" class="py-3 px-6 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-slate-500">Rentabilidad</button>
+        </div>
+
+        <div id="viewStock" class="space-y-6 animate-in">
+            <section class="bg-white p-6 md:p-8 rounded-[2.5rem] shadow-xl border-t-8 border-v-azul">
+                <h2 class="text-[10px] font-black uppercase text-slate-400 mb-6 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-v-azul rounded-full"></span> Cargar Vehículo al Inventario
+                </h2>
+                <form id="carForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="modelo" placeholder="MARCA / MODELO" class="bg-slate-50 p-4 rounded-xl font-bold uppercase outline-none text-sm border border-slate-200 focus:border-v-azul" required>
+                    <input type="text" id="dominio" placeholder="PATENTE" class="bg-slate-50 p-4 rounded-xl font-mono uppercase outline-none text-sm border border-slate-200 focus:border-v-azul" required>
+                    <input type="number" id="costoCompra" placeholder="COSTO DE TOMA ($)" class="bg-slate-50 p-4 rounded-xl font-bold outline-none text-sm border border-slate-200 focus:border-v-azul" required>
+                    <input type="number" id="precioVenta" placeholder="PRECIO DE VENTA ($)" class="bg-rose-50 p-4 rounded-xl font-black text-v-rojo outline-none text-sm border border-rose-100 focus:border-v-rojo" required>
+                    <button type="submit" class="md:col-span-4 bg-v-azul text-white font-black py-4 rounded-xl uppercase text-xs tracking-widest hover:bg-slate-900 transition-all shadow-lg">Agregar Unidad al Salón</button>
+                </form>
+            </section>
+
+            <div id="stockGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+        </div>
+
+        <div id="viewTesoreria" class="hidden space-y-6 animate-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <section class="bg-white p-6 rounded-[2rem] shadow-xl border-t-8 border-v-rojo">
+                    <h2 class="text-[10px] font-black uppercase text-slate-400 mb-4 italic">Nuevo Pago Administrativo</h2>
+                    <form id="pagoForm" class="space-y-4">
+                        <input type="text" id="pagoConcepto" placeholder="CONCEPTO (Ej: Sueldo Administrativo)" class="w-full bg-slate-50 p-3 rounded-xl text-xs font-bold outline-none border border-slate-200" required>
+                        <input type="number" id="pagoMonto" placeholder="MONTO ($)" class="w-full bg-slate-50 p-3 rounded-xl text-lg font-black outline-none border border-slate-200" required>
+                        
+                        <label class="text-[9px] font-black text-slate-400 uppercase px-1">¿Quién paga?</label>
+                        <select id="pagoOrigen" class="w-full bg-slate-100 p-3 rounded-xl text-xs font-black uppercase outline-none border-2 border-slate-200">
+                            <option value="CAJA CHICA">Caja Chica (Agencia)</option>
+                            <option value="BANCO">Banco / Transferencia (Agencia)</option>
+                            <option value="CAJA MAMA">CAJA MAMÁ (Sueldos / Otros)</option>
+                        </select>
+
+                        <select id="pagoCategoria" class="w-full bg-slate-50 p-3 rounded-xl text-xs font-black uppercase outline-none">
+                            <option value="SUELDOS">Pago de Sueldos</option>
+                            <option value="ALQUILER">Alquiler / Gastos Fijos</option>
+                            <option value="OTROS">Otros Gastos</option>
+                        </select>
+                        <button type="submit" class="w-full bg-slate-900 text-white font-black py-4 rounded-xl uppercase text-[10px] tracking-widest">Confirmar Pago</button>
+                    </form>
+                </section>
+
+                <section class="lg:col-span-2 bg-white p-6 rounded-[2rem] shadow-xl">
+                    <h2 class="text-[10px] font-black uppercase text-slate-400 mb-4 italic">Historial de Caja y Salidas</h2>
+                    <div id="cajaMovimientos" class="space-y-2 max-h-[500px] overflow-y-auto"></div>
+                </section>
+            </div>
+        </div>
+
+        <div id="viewBalance" class="hidden space-y-6 animate-in">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-emerald-600 p-8 rounded-[2.5rem] text-white shadow-xl">
+                    <p class="text-[10px] font-black uppercase opacity-80">Margen por Ventas</p>
+                    <p id="totalVentas" class="text-3xl font-black italic">$0</p>
+                </div>
+                <div class="bg-v-rojo p-8 rounded-[2.5rem] text-white shadow-xl">
+                    <p class="text-[10px] font-black uppercase opacity-80">Gastos Administrativos</p>
+                    <p id="totalGastos" class="text-3xl font-black italic">$0</p>
+                </div>
+                <div class="bg-slate-950 p-8 rounded-[2.5rem] text-white shadow-2xl">
+                    <p class="text-[10px] font-black text-blue-400 uppercase">Utilidad Neta del Negocio</p>
+                    <p id="rentabilidadFinal" class="text-3xl font-black italic">$0</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Carga de datos inicial
+        let inventory = JSON.parse(localStorage.getItem('va_v17_stock')) || [];
+        let caja = JSON.parse(localStorage.getItem('va_v17_caja')) || [];
+        let sales = JSON.parse(localStorage.getItem('va_v17_sales')) || [];
+
+        function saveAndRender() {
+            localStorage.setItem('va_v17_stock', JSON.stringify(inventory));
+            localStorage.setItem('va_v17_caja', JSON.stringify(caja));
+            localStorage.setItem('va_v17_sales', JSON.stringify(sales));
+            render();
+        }
+
+        // --- FORMULARIO DE CARGA DE VEHÍCULOS ---
+        document.getElementById('carForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nuevoAuto = {
+                id: Date.now(),
+                modelo: document.getElementById('modelo').value.toUpperCase(),
+                dominio: document.getElementById('dominio').value.toUpperCase(),
+                costoCompra: parseFloat(document.getElementById('costoCompra').value),
+                precioVenta: parseFloat(document.getElementById('precioVenta').value),
+                fechaIngreso: new Date().toLocaleDateString()
+            };
+
+            inventory.push(nuevoAuto);
+            e.target.reset();
+            saveAndRender();
+        });
+
+        // --- RENDERIZADO DE STOCK ---
+        function renderStock() {
+            const grid = document.getElementById('stockGrid');
+            grid.innerHTML = '';
+            
+            if(inventory.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center p-10 bg-white rounded-[2rem] border-2 border-dashed text-slate-400 font-bold uppercase text-[10px] tracking-widest">No hay unidades en stock</div>';
+            }
+
+            inventory.forEach(car => {
+                grid.innerHTML += `
+                    <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border-b-4 border-v-azul transition-all hover:scale-[1.02]">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <h3 class="font-black text-v-azul uppercase italic text-lg leading-tight">${car.modelo}</h3>
+                                <p class="text-[10px] font-mono text-slate-400 mt-1">${car.dominio}</p>
+                            </div>
+                            <span class="bg-slate-100 text-[8px] font-black px-2 py-1 rounded text-slate-500">${car.fechaIngreso}</span>
+                        </div>
+                        <div class="mb-6">
+                            <p class="text-[9px] font-black text-slate-400 uppercase">Precio de Venta</p>
+                            <p class="text-3xl font-black text-slate-900 italic tracking-tighter">$${car.precioVenta.toLocaleString()}</p>
+                        </div>
+                        <button onclick="venderAuto(${car.id})" class="w-full bg-emerald-500 text-white font-black py-4 rounded-xl text-[10px] uppercase tracking-widest shadow-lg shadow-emerald-50">Registrar Venta</button>
+                    </div>`;
+            });
+        }
+
+        // --- TESORERÍA ---
+        document.getElementById('pagoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const mov = {
+                id: Date.now(),
+                fecha: new Date().toLocaleString(),
+                tipo: 'EGRESO',
+                concepto: document.getElementById('pagoConcepto').value.toUpperCase(),
+                monto: parseFloat(document.getElementById('pagoMonto').value),
+                origen: document.getElementById('pagoOrigen').value,
+                categoria: document.getElementById('pagoCategoria').value
+            };
+            caja.unshift(mov);
+            e.target.reset();
+            saveAndRender();
+        });
+
+        function renderTesoreria() {
+            const container = document.getElementById('cajaMovimientos');
+            container.innerHTML = '';
+            caja.forEach(m => {
+                const esEgreso = m.tipo === 'EGRESO';
+                const esMama = m.origen === 'CAJA MAMA';
+                container.innerHTML += `
+                    <div class="p-4 rounded-2xl bg-slate-50 flex justify-between items-center ${esMama ? 'movimiento-mama bg-purple-50' : (esEgreso ? 'movimiento-egreso' : 'movimiento-ingreso')}">
+                        <div>
+                            <p class="text-[7px] font-black ${esMama ? 'text-purple-600' : 'text-slate-400'} uppercase">${m.fecha} | ${m.origen}</p>
+                            <p class="text-[10px] font-black uppercase text-slate-800">${m.concepto}</p>
+                            <span class="text-[7px] bg-white border px-2 py-0.5 rounded-full font-bold text-slate-500 uppercase">${m.categoria}</span>
+                        </div>
+                        <p class="text-sm font-black ${esEgreso ? 'text-v-rojo' : 'text-emerald-600'}">
+                            ${esEgreso ? '-' : '+'}$${m.monto.toLocaleString()}
+                        </p>
+                    </div>`;
+            });
+        }
+
+        // --- VENTAS ---
+        function venderAuto(id) {
+            const car = inventory.find(c => c.id === id);
+            if(confirm(`¿Confirmar venta de ${car.modelo} por $${car.precioVenta.toLocaleString()}?`)) {
+                // Registro en caja (Ingreso)
+                caja.unshift({
+                    id: Date.now(),
+                    fecha: new Date().toLocaleString(),
+                    tipo: 'INGRESO',
+                    concepto: `VENTA: ${car.modelo} (${car.dominio})`,
+                    monto: car.precioVenta,
+                    origen: 'BANCO',
+                    categoria: 'VENTA'
+                });
+                // Registro en ventas para utilidad
+                sales.push({
+                    modelo: car.modelo,
+                    utilidad: car.precioVenta - car.costoCompra,
+                    fecha: new Date().toLocaleDateString()
+                });
+                inventory = inventory.filter(c => c.id !== id);
+                saveAndRender();
+            }
+        }
+
+        // --- SALDOS Y BALANCE ---
+        function render() {
+            renderStock();
+            renderTesoreria();
+            
+            // Cálculos
+            let totalAgencia = 0;
+            let totalMama = 0;
+            caja.forEach(m => {
+                if(m.origen === 'CAJA MAMA') totalMama += (m.tipo === 'INGRESO' ? m.monto : -m.monto);
+                else totalAgencia += (m.tipo === 'INGRESO' ? m.monto : -m.monto);
+            });
+
+            document.getElementById('saldoGlobalHeader').innerText = `$${totalAgencia.toLocaleString()}`;
+            document.getElementById('saldoMama').innerText = `$${totalMama.toLocaleString()}`;
+
+            const ventasUtilidad = sales.reduce((acc, s) => acc + s.utilidad, 0);
+            const gastosAdm = caja.filter(m => m.tipo === 'EGRESO').reduce((acc, m) => acc + m.monto, 0);
+
+            document.getElementById('totalVentas').innerText = `$${ventasUtilidad.toLocaleString()}`;
+            document.getElementById('totalGastos').innerText = `$${gastosAdm.toLocaleString()}`;
+            document.getElementById('rentabilidadFinal').innerText = `$${(ventasUtilidad - gastosAdm).toLocaleString()}`;
+        }
+
+        function switchView(v) {
+            ['viewStock', 'viewTesoreria', 'viewBalance'].forEach(view => {
+                document.getElementById(view).classList.add('hidden');
+            });
+            document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1)).classList.remove('hidden');
+            
+            ['btnViewStock', 'btnViewTesoreria', 'btnViewBalance'].forEach(btn => {
+                const isSelected = btn === 'btnView' + v.charAt(0).toUpperCase() + v.slice(1);
+                document.getElementById(btn).className = isSelected 
+                    ? 'py-3 px-6 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all tab-active shadow-sm' 
+                    : 'py-3 px-6 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-slate-500';
+            });
+        }
+
+        render();
+    </script>
+</body>
+</html>
